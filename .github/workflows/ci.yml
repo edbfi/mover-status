@@ -35,7 +35,7 @@ jobs:
           version="$(cat .python-version)"
           test -n "$version"
           printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with: { python-version: "${{ steps.python.outputs.version }}", enable-cache: false }
       # tests/runtime.py: timing-sensitive, needs GNU date/stat (Linux only).
       - run: uv run --no-project bash scripts/smoke.sh
