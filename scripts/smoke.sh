@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 # The tests must not leave files behind in the repo.
 before="$(git status --porcelain --untracked-files=all)"
 version="$(cat .python-version)"
+unset UV_PYTHON_PREFERENCE UV_MANAGED_PYTHON UV_NO_MANAGED_PYTHON VIRTUAL_ENV CONDA_PREFIX
 uv run --isolated --no-project --managed-python --python "${version:?empty .python-version}" python -B tests/runtime.py -v
 after="$(git status --porcelain --untracked-files=all)"
 if [[ "$after" != "$before" ]]; then
