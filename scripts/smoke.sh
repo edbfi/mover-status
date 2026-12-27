@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 # The tests must not leave files behind in the repo.
 before="$(git status --porcelain --untracked-files=all)"
 version="$(cat .python-version)"
-uv run --no-project --managed-python --python "${version:?empty .python-version}" python -B tests/runtime.py -v
+uv run --isolated --no-project --managed-python --python "${version:?empty .python-version}" python -B tests/runtime.py -v
 after="$(git status --porcelain --untracked-files=all)"
 if [[ "$after" != "$before" ]]; then
   echo "error: tests/runtime.py changed the working tree:" >&2
