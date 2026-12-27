@@ -128,8 +128,8 @@ For isolated testing, these environment variables override only the correspondin
 setting: `MOVER_STATUS_USE_UNRAID`, `MOVER_STATUS_NOTIFY_BIN`, `MOVER_STATUS_DEBUG`,
 `MOVER_STATUS_POLL_INTERVAL`, `MOVER_STATUS_CACHE_PATH`, `MOVER_STATUS_INI_PATH`,
 and `MOVER_STATUS_STATE_DIR`. Without them, the copy-paste installation retains
-its existing paths and settings. Run `bash scripts/smoke.sh` with [uv](https://docs.astral.sh/uv/)
-installed for the simulated runtime contract.
+its existing paths and settings. To test the simulated runtime contract, install
+[uv](https://docs.astral.sh/uv/) and run `bash scripts/smoke.sh` from the root of a Git checkout.
 Validate real-Unraid behavior separately on the target system.
 
 ### 🤖 Telegram Bot Setup
