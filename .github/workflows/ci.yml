@@ -13,45 +13,22 @@ concurrency:
   group: ${{ github.event_name == 'pull_request' && format('ci-pr-{0}-{1}', github.event.pull_request.number, github.event.pull_request.head.sha) || format('ci-{0}', github.sha) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  checks:
+  ci-ok:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions: { contents: read }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        id: uv
+        with: { version: latest-known, require-checksums: true, enable-cache: false }
+      - run: uv python install 3.15
       - uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
         with: { extra-args: "--all-files --hook-stage manual" }
-  smoke:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions: { contents: read }
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
-      - name: Read Python version
-        id: python
-        run: |
-          version="$(cat .python-version)"
-          test -n "$version"
-          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with: { python-version: "${{ steps.python.outputs.version }}", enable-cache: false }
       # tests/runtime.py: timing-sensitive, needs GNU date/stat (Linux only).
-      - run: uv run --no-project bash scripts/smoke.sh
-  ci-ok:
-    if: always()
-    needs: [checks, smoke]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions: {}
-    steps:
-      - env:
-          NEEDS: ${{ toJSON(needs) }}
-          ALLOWED_SKIPS: ""
+      - name: Smoke test the Unraid runtime contract
+        if: ${{ !cancelled() && steps.uv.outcome == 'success' }}
         run: |
-          jq -e --arg skips "$ALLOWED_SKIPS" '
-            ($skips | split(",") | map(select(. != ""))) as $allowed
-            | length > 0 and all(to_entries[]; .value.result == "success"
-                or (.value.result == "skipped" and (.key | IN($allowed[]))))
-          ' <<<"$NEEDS" >/dev/null || { echo "::error::ci-ok failed: $(jq -c 'map_values(.result)' <<<"$NEEDS")"; exit 1; }
+          uv python install -- "$(cat .python-version)"
+          bash scripts/smoke.sh
