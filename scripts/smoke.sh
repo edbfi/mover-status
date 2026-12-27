@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Smoke: run moverStatus.sh against the disposable Unraid command contract (Linux; GNU date/stat).
-# Run from the repo root: uv run --no-project bash scripts/smoke.sh
+# Run from the repo root: bash scripts/smoke.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # The tests must not leave files behind in the repo.
 before="$(git status --porcelain --untracked-files=all)"
-python3 -B tests/runtime.py -v
+version="$(cat .python-version)"
+uv run --no-project --managed-python --python "${version:?empty .python-version}" python -B tests/runtime.py -v
 after="$(git status --porcelain --untracked-files=all)"
 if [[ "$after" != "$before" ]]; then
   echo "error: tests/runtime.py changed the working tree:" >&2
